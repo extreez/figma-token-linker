@@ -1,0 +1,26 @@
+{
+  "name": "token-linker",
+  "version": "1.0.0",
+  "description": "Figma plugin that automatically binds design tokens (variables) to selected elements",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "dev": "node esbuild.config.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "figma",
+    "plugin",
+    "design-tokens",
+    "variables"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.104.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}

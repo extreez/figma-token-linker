@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* __INLINE_CSS__ */
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header__logo">
+        <div class="header__icon">🔗</div>
+        <span class="header__title" data-i18n="header.title">Token Linker</span>
+      </div>
+      <div class="header__actions">
+        <a href="https://github.com/extreez/figma-token-linker" target="_blank" class="github-link" title="Source Code">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
+            </path>
+          </svg>
+        </a>
+        <button class="lang-toggle" id="btn-lang" title="Toggle language">EN</button>
+        <span class="header__badge">v4.0</span>
+      </div>
+    </header>
+
+    <!-- Selection Status Bar -->
+    <div class="selection-bar">
+      <span class="selection-bar__dot" id="selection-dot"></span>
+      <span class="selection-bar__text" id="selection-text">Nothing selected</span>
+      <button class="btn btn--primary btn--sm" id="btn-scan" disabled>🔍 Scan</button>
+    </div>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab tab--active" data-tab="preview">
+        <span class="tab__icon">🔍</span>
+        <span data-i18n="tab.preview">Bindings</span>
+        <span class="tab__count" id="tab-count-preview">0</span>
+      </button>
+      <button class="tab" data-tab="settings">
+        <span class="tab__icon">⚙️</span>
+        <span data-i18n="tab.settings">Settings</span>
+      </button>
+      <button class="tab" data-tab="report">
+        <span class="tab__icon">📊</span>
+        <span data-i18n="tab.report">Report</span>
+        <span class="tab__count" id="tab-count-report">0</span>
+      </button>
+    </nav>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+
+      <!-- === PREVIEW PANEL === -->
+      <div class="tab-panel tab-panel--active" id="panel-preview">
+        <!-- Preview filter bar -->
+        <div class="preview-filter hidden" id="preview-filter">
+          <label class="preview-filter__toggle">
+            <input type="checkbox" id="filter-hide-exact">
+            <span data-i18n="filter.hide_exact">Hide exact matches</span>
+          </label>
+          <div class="preview-filter__threshold">
+            <span data-i18n="filter.hide_above">Hide above</span>
+            <input type="number" class="input-mini" id="filter-hide-above" value="100" min="0" max="100" step="5">
+            <span>%</span>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" id="preview-empty">
+          <div class="empty-state__icon">🔍</div>
+          <div class="empty-state__title" data-i18n="empty.preview.title">No results</div>
+          <div class="empty-state__description" data-i18n="empty.preview.desc">Select elements and click "Scan" to find
+            matching tokens</div>
+          <button class="btn btn--primary btn--sm" id="btn-scan-empty" disabled>🔍 Scan selection</button>
+        </div>
+
+        <!-- Match results -->
+        <div id="preview-results" class="hidden">
+          <div class="match-summary" id="match-count">0/0 selected</div>
+          <div id="match-list"></div>
+        </div>
+      </div>
+
+      <!-- === SETTINGS PANEL === -->
+      <div class="tab-panel" id="panel-settings">
+
+        <!-- Settings Toolbar -->
+        <div class="settings-toolbar">
+          <button class="toolbar-btn" id="btn-save-profile" title="Save profile">💾</button>
+          <button class="toolbar-btn" id="btn-import-settings" title="Import settings">📥</button>
+          <button class="toolbar-btn" id="btn-export-settings" title="Export settings">📤</button>
+          <button class="toolbar-btn" id="btn-import-profiles" title="Import profiles">📂</button>
+          <button class="toolbar-btn" id="btn-export-profiles" title="Export profiles">📁</button>
+          <div class="toolbar-sep"></div>
+          <button class="toolbar-btn" id="btn-clear-settings" title="Clear settings">🗑️</button>
+          <button class="toolbar-btn" id="btn-clear-profiles" title="Clear profiles">🧹</button>
+        </div>
+
+        <!-- Categories -->
+        <details class="settings-section" open>
+          <summary class="settings-section__title">
+            <span data-i18n="settings.categories">Property categories</span>
+            <button class="section-reset-btn" data-reset="categories" data-i18n="section.reset">Reset</button>
+          </summary>
+          <div class="settings-section__body" id="categories-list"></div>
+        </details>
+
+        <!-- Thresholds (includes opacity toggle) -->
+        <details class="settings-section" open>
+          <summary class="settings-section__title">
+            <span data-i18n="settings.thresholds">Match thresholds</span>
+            <button class="section-reset-btn" data-reset="thresholds" data-i18n="section.reset">Reset</button>
+          </summary>
+          <div class="settings-section__body">
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.min_confidence">Min confidence</span>
+              <div class="setting-control setting-control--combo">
+                <input type="range" class="range-input" id="setting-min-confidence" min="50" max="100" step="5"
+                  value="95">
+                <input type="number" class="input-mini" id="input-min-confidence" min="50" max="100" step="5"
+                  value="95">
+                <span>%</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.max_delta_e">Max Delta E (colors)</span>
+              <div class="setting-control setting-control--combo">
+                <input type="range" class="range-input" id="setting-max-delta-e" min="0.5" max="20" step="0.5"
+                  value="3">
+                <input type="number" class="input-mini" id="input-max-delta-e" min="0.5" max="20" step="0.5" value="3">
+              </div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.max_num_diff">Max number difference</span>
+              <div class="setting-control setting-control--combo">
+                <input type="range" class="range-input" id="setting-max-number-diff" min="1" max="30" step="1"
+                  value="5">
+                <input type="number" class="input-mini" id="input-max-number-diff" min="1" max="30" step="1" value="5">
+                <span>%</span>
+              </div>
+            </div>
+            <!-- Opacity near-1.0 rule -->
+            <div class="setting-row setting-row--divider">
+              <div class="setting-label-group">
+                <span class="setting-label" data-i18n="settings.force_opacity">Opacity near-1.0 rule</span>
+                <span class="setting-hint" data-i18n="settings.force_opacity.desc">Match near-1.0 to nearest
+                  token</span>
+              </div>
+              <label class="toggle"><input type="checkbox" id="setting-force-opacity"><span
+                  class="toggle__slider"></span></label>
+            </div>
+            <div class="setting-row" id="opacity-range-row" style="display:none">
+              <span class="setting-label" data-i18n="settings.opacity_range">Search range</span>
+              <div class="setting-control setting-control--combo">
+                <input type="range" class="range-input" id="setting-opacity-range" min="0.05" max="0.5" step="0.05"
+                  value="0.1">
+                <input type="number" class="input-mini" id="input-opacity-range" min="0.05" max="0.5" step="0.05"
+                  value="0.1">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- Behavior -->
+        <details class="settings-section" open>
+          <summary class="settings-section__title">
+            <span data-i18n="settings.behavior">Behavior</span>
+            <button class="section-reset-btn" data-reset="behavior" data-i18n="section.reset">Reset</button>
+          </summary>
+          <div class="settings-section__body">
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.only_unbound">Only unbound properties</span>
+              <label class="toggle"><input type="checkbox" id="setting-only-unbound" checked><span
+                  class="toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.overwrite">Overwrite existing</span>
+              <label class="toggle"><input type="checkbox" id="setting-overwrite"><span
+                  class="toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.ignore_components">Ignore components</span>
+              <label class="toggle"><input type="checkbox" id="setting-ignore-components"><span
+                  class="toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.ignore_instances">Ignore instances</span>
+              <label class="toggle"><input type="checkbox" id="setting-ignore-instances"><span
+                  class="toggle__slider"></span></label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Node name filter -->
+        <details class="settings-section">
+          <summary class="settings-section__title">
+            <span data-i18n="settings.node_filter">Node name filter</span>
+            <div class="settings-section-actions">
+              <button class="regex-hint-btn" title="Regex supported">?</button>
+              <button class="section-reset-btn" data-reset="node-filter" data-i18n="section.reset">Reset</button>
+            </div>
+          </summary>
+          <div class="settings-section__body">
+            <div class="filter-row">
+              <label class="filter-label" data-i18n="settings.node_filter.include">Include (contains)</label>
+              <input type="text" class="filter-input" id="setting-node-include"
+                data-i18n-placeholder="settings.node_filter.include.hint" placeholder="e.g. button, card">
+            </div>
+            <div class="filter-row">
+              <label class="filter-label" data-i18n="settings.node_filter.exclude">Exclude (contains)</label>
+              <input type="text" class="filter-input" id="setting-node-exclude"
+                data-i18n-placeholder="settings.node_filter.exclude.hint" placeholder="e.g. icons, divider">
+            </div>
+          </div>
+        </details>
+
+        <!-- Node path filter -->
+        <details class="settings-section">
+          <summary class="settings-section__title">
+            <span data-i18n="settings.path_filter">Node path filter</span>
+            <div class="settings-section-actions">
+              <button class="regex-hint-btn" title="Regex supported">?</button>
+              <button class="section-reset-btn" data-reset="path-filter" data-i18n="section.reset">Reset</button>
+            </div>
+          </summary>
+          <div class="settings-section__body">
+            <div class="filter-row">
+              <label class="filter-label" data-i18n="settings.path_filter.include">Path contains</label>
+              <input type="text" class="filter-input" id="setting-path-include"
+                data-i18n-placeholder="settings.path_filter.include.hint" placeholder="e.g. Header, Sidebar">
+            </div>
+            <div class="filter-row">
+              <label class="filter-label" data-i18n="settings.path_filter.exclude">Path excludes</label>
+              <input type="text" class="filter-input" id="setting-path-exclude"
+                data-i18n-placeholder="settings.path_filter.exclude.hint" placeholder="e.g. _hidden, old">
+            </div>
+          </div>
+        </details>
+
+        <!-- Variable filter -->
+        <details class="settings-section">
+          <summary class="settings-section__title">
+            <span data-i18n="settings.var_filter">Variable filter</span>
+            <div class="settings-section-actions">
+              <button class="regex-hint-btn" title="Regex supported">?</button>
+              <button class="section-reset-btn" data-reset="var-filter" data-i18n="section.reset">Reset</button>
+            </div>
+          </summary>
+          <div class="settings-section__body">
+            <div class="filter-row">
+              <label class="filter-label" data-i18n="settings.var_filter.include">Include (contains)</label>
+              <input type="text" class="filter-input" id="setting-var-include"
+                data-i18n-placeholder="settings.var_filter.include.hint" placeholder="e.g. brand, semantic">
+            </div>
+            <div class="filter-row">
+              <label class="filter-label" data-i18n="settings.var_filter.exclude">Exclude (contains)</label>
+              <input type="text" class="filter-input" id="setting-var-exclude"
+                data-i18n-placeholder="settings.var_filter.exclude.hint" placeholder="e.g. deprecated, old">
+            </div>
+          </div>
+        </details>
+
+        <!-- Collections -->
+        <details class="settings-section">
+          <summary class="settings-section__title">
+            <span data-i18n="settings.collections">Collections & groups</span>
+            <button class="btn btn--ghost btn--sm" id="btn-reload-vars" data-i18n="btn.reload">Reload</button>
+          </summary>
+          <div class="settings-section__body" id="collections-tree"></div>
+        </details>
+
+        <!-- Profiles -->
+        <details class="settings-section" open>
+          <summary class="settings-section__title">
+            <span data-i18n="settings.profiles">Profiles</span>
+          </summary>
+          <div class="settings-section__body">
+            <input type="text" class="filter-input" id="profile-search" data-i18n-placeholder="settings.profiles.search"
+              placeholder="Search profiles..." style="margin-bottom:8px">
+            <div id="profiles-list"></div>
+          </div>
+        </details>
+
+      </div>
+
+      <!-- === REPORT PANEL === -->
+      <div class="tab-panel" id="panel-report">
+        <div class="empty-state" id="report-empty">
+          <div class="empty-state__icon">📊</div>
+          <div class="empty-state__title" data-i18n="empty.report.title">No reports</div>
+          <div class="empty-state__description" data-i18n="empty.report.desc">Apply bindings to see results</div>
+        </div>
+        <div id="report-results" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- Sticky Footer -->
+    <div class="sticky-footer" id="sticky-footer">
+      <button class="btn btn--primary btn--full" id="btn-apply-all" disabled data-i18n="btn.apply">✅ Apply
+        selected</button>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+      <div class="modal" id="modal">
+        <div class="modal__title" id="modal-title">Confirm</div>
+        <div class="modal__body" id="modal-body"></div>
+        <div class="modal__actions" id="modal-actions"></div>
+      </div>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="file-import-settings" accept=".json" style="display:none">
+    <input type="file" id="file-import-profiles" accept=".json" style="display:none">
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+  </div>
+
+  <script>/* __INLINE_JS__ */</script>
+</body>
+
+</html>

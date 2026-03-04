@@ -1,0 +1,28 @@
+{
+    "compilerOptions": {
+        "target": "ES2020",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "lib": [
+            "ES2020"
+        ],
+        "strict": true,
+        "noEmit": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "typeRoots": [
+            "./node_modules/@figma/plugin-typings"
+        ]
+    },
+    "include": [
+        "src/code.ts",
+        "src/core/**/*.ts",
+        "src/matchers/**/*.ts",
+        "src/color-science/**/*.ts",
+        "src/types/**/*.ts",
+        "src/utils/**/*.ts"
+    ]
+}
