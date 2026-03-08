@@ -29,8 +29,8 @@ const ru: Translations = {
     'btn.scan': '🔍 Сканировать',
     'btn.scan.empty': '🔍 Сканировать выделение',
     'btn.scanning': '⏳ Сканирую...',
-    'btn.apply': '✅ Применить выбранные',
-    'btn.apply.count': '✅ Применить выбранные ({count})',
+    'btn.apply': 'Применить выбранные',
+    'btn.apply.count': 'Применить выбранные ({count})',
     'btn.reload': 'Обновить',
 
     // Empty states
@@ -74,6 +74,7 @@ const ru: Translations = {
 
     'settings.behavior': 'Поведение',
     'settings.only_unbound': 'Только неприязанные свойства',
+    'settings.use_scopes': 'Учитывать Scopes переменных',
     'settings.overwrite': 'Перезаписывать существующие',
     'settings.ignore_components': 'Игнорировать компоненты (master)',
     'settings.ignore_instances': 'Игнорировать инстансы',
@@ -97,6 +98,13 @@ const ru: Translations = {
     'settings.var_filter.exclude.hint': 'напр. deprecated, old',
 
     'settings.collections': 'Коллекции и группы',
+    'settings.collections.select_all': 'Выбрать все',
+
+    // Preferences (v6.0)
+    'settings.preferences': 'Предпочтения',
+    'settings.zoom_to_node': 'Зуммировать к ноде при фокусе',
+    'settings.persist_approved': 'Запоминать статус «Одобрено»',
+    'settings.color_format': 'Цветовой формат',
 
     // Opacity
     'settings.force_opacity': 'Особое правило прозрачности',
@@ -148,6 +156,15 @@ const ru: Translations = {
     'match.apply_now': 'Применить',
     'match.applied': '✅ Применено',
 
+    // Preview (v6.0)
+    'filter.categories': 'Фильтр по категориям',
+    'filter.categories_btn': 'Свойства',
+    'group.approved': 'Одобрено',
+    'group.approve': 'Одобрить',
+    'preview.collapse_all': 'Свернуть всё',
+    'tree.collapse_all': 'Свернуть всё',
+    'settings.collapse_all': 'Свернуть всё',
+
     // Report
     'report.title': 'Результат привязки',
     'report.total': 'Всего',
@@ -174,6 +191,29 @@ const ru: Translations = {
     'toast.imported': 'Настройки импортированы',
     'toast.single_applied': 'Токен привязан',
     'toast.single_failed': 'Ошибка привязки',
+
+    // v7.0 Review mode
+    'header.display': 'Элементы шапки',
+    'header.progress_bar': 'Прогресс бар',
+    'header.approve_btn': 'Кнопка одобрить',
+    'header.apply_all_btn': 'Применить всё',
+    'header.apply_sel_btn': 'Применить выбранное',
+    'header.counter': 'Счётчик',
+    'header.review_mode': 'Ревью мод',
+    'group.apply_all': 'Применить всё',
+    'group.apply_selected': 'Применить выбранное',
+    'group.apply_all_short': '🔗 всё',
+    'group.apply_sel_short': '🔗 выбранное',
+    'settings.apply_btn_style': 'Стиль кнопок применения',
+    'settings.apply_btn_style.full': 'Полный текст',
+    'settings.apply_btn_style.short': 'Короткий текст',
+    'settings.apply_btn_style.icons': 'Иконки',
+    'settings.apply_btn_style.dropdown': 'Дропдаун',
+    'settings.apply_mode': 'Режим применения',
+    'settings.apply_mode.selected': 'Применить выбранное',
+    'settings.apply_mode.approved': 'Применить одобренное',
+    'btn.apply.approved': 'Применить одобренное',
+    'btn.apply.approved.count': 'Применить одобренное ({count})',
 };
 
 const en: Translations = {
@@ -196,8 +236,8 @@ const en: Translations = {
     'btn.scan': '🔍 Scan',
     'btn.scan.empty': '🔍 Scan selection',
     'btn.scanning': '⏳ Scanning...',
-    'btn.apply': '✅ Apply selected',
-    'btn.apply.count': '✅ Apply selected ({count})',
+    'btn.apply': 'Apply selected',
+    'btn.apply.count': 'Apply selected ({count})',
     'btn.reload': 'Reload',
 
     // Empty states
@@ -241,6 +281,7 @@ const en: Translations = {
 
     'settings.behavior': 'Behavior',
     'settings.only_unbound': 'Only unbound properties',
+    'settings.use_scopes': 'Respect token scopes',
     'settings.overwrite': 'Overwrite existing bindings',
     'settings.ignore_components': 'Ignore components (master)',
     'settings.ignore_instances': 'Ignore instances',
@@ -264,6 +305,13 @@ const en: Translations = {
     'settings.var_filter.exclude.hint': 'e.g. deprecated, old',
 
     'settings.collections': 'Collections & groups',
+    'settings.collections.select_all': 'Select all',
+
+    // Preferences (v6.0)
+    'settings.preferences': 'Preferences',
+    'settings.zoom_to_node': 'Zoom to node on focus',
+    'settings.persist_approved': 'Remember approved state',
+    'settings.color_format': 'Color format display',
 
     // Opacity
     'settings.force_opacity': 'Opacity near-1.0 rule',
@@ -315,6 +363,15 @@ const en: Translations = {
     'match.apply_now': 'Apply',
     'match.applied': '\u2705 Applied',
 
+    // Preview (v6.0)
+    'filter.categories': 'Filter by category',
+    'filter.categories_btn': 'Properties',
+    'group.approved': 'Approved',
+    'group.approve': 'Approve',
+    'preview.collapse_all': 'Collapse all',
+    'tree.collapse_all': 'Collapse all',
+    'settings.collapse_all': 'Collapse all',
+
     // Report
     'report.title': 'Binding results',
     'report.total': 'Total',
@@ -341,6 +398,29 @@ const en: Translations = {
     'toast.imported': 'Settings imported',
     'toast.single_applied': 'Token bound',
     'toast.single_failed': 'Binding failed',
+
+    // v7.0 Review mode
+    'header.display': 'Header elements',
+    'header.progress_bar': 'Progress bar',
+    'header.approve_btn': 'Approve button',
+    'header.apply_all_btn': 'Apply all',
+    'header.apply_sel_btn': 'Apply selected',
+    'header.counter': 'Counter',
+    'header.review_mode': 'Review mode',
+    'group.apply_all': 'Apply all',
+    'group.apply_selected': 'Apply selected',
+    'group.apply_all_short': '🔗 all',
+    'group.apply_sel_short': '🔗 selected',
+    'settings.apply_btn_style': 'Apply button style',
+    'settings.apply_btn_style.full': 'Full text',
+    'settings.apply_btn_style.short': 'Short text',
+    'settings.apply_btn_style.icons': 'Icons',
+    'settings.apply_btn_style.dropdown': 'Dropdown',
+    'settings.apply_mode': 'Apply mode',
+    'settings.apply_mode.selected': 'Apply selected',
+    'settings.apply_mode.approved': 'Apply approved',
+    'btn.apply.approved': 'Apply approved',
+    'btn.apply.approved.count': 'Apply approved ({count})',
 };
 
 const locales: Record<Locale, Translations> = { ru, en };

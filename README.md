@@ -22,7 +22,7 @@ Unlike most plugins that simply compare `RGB` values mathematically (which fails
 - **What it does:** It intelligently finds visual matches even if Hex codes are slightly off (e.g., `#FFFFFF` vs `#FCFCFC`).
 - **Feature Options:** You can strictly configure the maximum `Delta-E` (from exact match `0` to visually similar `10`) in the "Settings" tab.
 
-#### 2. 🌁 Advanced Opacity & Alpha Handling (New in v4.0)
+#### 2. 🌁 Advanced Opacity & Alpha Handling (v4.0)
 Figma stores semitransparent backgrounds as colors containing Alpha channels (RGBA).
 - **The "Near-1.0" Rule:** If your shape has a normal color but a manual layer opacity (e.g., `0.97`), turning on **"Opacity near-1.0 rule"** allows the plugin to look for actual Color variables with alpha channels (`blue-alpha-80`) instead of just overriding your object with an opaque `blue-500` token.
 - **Custom Search Radius:** Control how aggressively the plugin searches for appropriate alpha Tokens when layer opacity goes near 1.0 (defaults to `0.2` radius).
@@ -39,6 +39,14 @@ Large files include countless utility or system layers (`_hidden`, lines, layout
 You often handle different projects or different libraries in Figma. Instead of manually turning on filters and features for each environment, save everything!
 - **Save Profiles:** In the Settings tab, press the 💾 diskette icon to save a config preset (e.g., "Web Mobile Profile").
 - **Import / Export JSON:** Download a backup of all your config data and share the `.json` file with your teammates. They can import it in 1 click!
+
+#### 5. 🎯 Scope Awareness (New in v5.0)
+Figma variables have `scopes` (e.g., restricted to "Corner Radius" or "Text Fill").
+- **Respect Token Scopes:** When enabled in the Settings tab, Token Linker intelligently checks if a variable's allowed scopes match the property being linked. This prevents mistakenly applying a Corner Radius token to a layer's Fill color.
+
+#### 6. 🌗 Theme / Mode Selection per Collection (New in v5.0)
+Figma variables often have multiple modes (e.g., Light and Dark themes). 
+- **Accurate Scanning:** You can now select a specific `Mode` from a dropdown next to each collection in the UI. Token Linker will use the values from that chosen mode during its scanning process, ensuring accurate matching against your design's actual theme.
 
 ### 🚀 Step-By-Step Workflow Guide
 
@@ -78,7 +86,7 @@ Token Linker — это мощный плагин для Figma, созданны
 - **В чем смысл:** Алгоритм способен учитывать особенности восприятия человеческого глаза. Даже если цвета немного отличаются по HEX (`#FFFFFF` против `#FCFCFC`), плагин найдет визуально правильный токен.
 - **Гибкость:** Вы можете жестко настроить пороги совпадения Delta-E в настройках (0 — идеальное совпадение, 10 — похожее отклонение).
 
-#### 2. 🌁 Продвинутая логика прозрачности (New in v4.0)
+#### 2. 🌁 Продвинутая логика прозрачности (v4.0)
 Figma хранит цвета с прозрачностью как массивы Color со слоем Alpha (RGBA). 
 - **Правило "У единицы (near-1.0)":** Зачастую дизайнеры не делают токен с `Alpha: 1.0`, потому что это просто основной "глухой" цвет. Однако, если объект имеет цвет, но при этом его непрозрачность выставлена в `0.97` (частая ошибка или особенность макета), включённый тумблер заставит плагин искать специфичные токены из базы, такие как `blue-alpha-80` (у которых есть свой заниженный альфа-канал), вместо того, чтобы просто приклеить `blue-500` с плотностью `100%`.
 - **Радиус отклонения:** Настраивайте `Слайдер радиуса`, чтобы искать токены, которые будут захватывать такие «поломанные» около-единичные прозрачности (по умолчанию радиус 0.2).
@@ -95,6 +103,14 @@ Figma хранит цвета с прозрачностью как массив�
 Работая на нескольких проектах одновременно вам требуются разные допуски и разные параметры фильтрации. Больше не нужно переключать рычаги вручную!
 - **Сохранение Профиля:** Нажмите на иконку 💾 дискеты во вкладке Настройки, чтобы сохранить сетап под понятным именем.
 - **Экспорт / Импорт:** Сохраните все конфигурации и список ваших профилей в локальный `.json` файл в один клик и перешлите коллегам или загрузите на другом устройстве.
+
+#### 5. 🎯 Распознавание Scopes (New in v5.0)
+Переменные (Variables) в Figma имеют параметр `scopes`, который ограничивает область их применения (например, только для скруглений или только для текста).
+- **Учитывание Scopes:** При включении в настройках, Token Linker будет проверять, разрешено ли применять токен к данному свойству. Это исключает случайное применение токена "Скругление углов" к цвету заливки.
+
+#### 6. 🌗 Выбор Mode (Темы) для каждой коллекции (New in v5.0)
+Часто у одной коллекции токенов есть несколько режимов (`Modes`), например, Светлая и Темная темы.
+- **Точное сканирование:** В списке коллекций теперь есть выпадающий список для выбора `Mode`. Это позволяет плагину сканировать значения именно в выбранной теме, что гарантирует точное совпадение при поиске соответствий на макете (ведь цвет может быть темным в макете, потому что это темная тема).
 
 ### 🚀 Пошаговое руководство
 

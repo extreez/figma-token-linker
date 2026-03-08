@@ -16,20 +16,24 @@ import {
 let cachedCollections: CollectionInfo[] = [];
 let cachedVariables: VariableInfo[] = [];
 let cacheTimestamp = 0;
+let cachedModes: Record<string, string> = {};
 const CACHE_TTL = 30000; // 30 seconds
 
 /**
  * Load all local variable collections and their variables.
  * Builds a hierarchical tree of collections → groups → variables.
  */
-export async function loadVariables(): Promise<{
+export async function loadVariables(settings: PluginSettings): Promise<{
     collections: CollectionInfo[];
     variables: VariableInfo[];
     totalVariables: number;
 }> {
-    // Return cache if fresh enough
+    // Return cache if fresh enough and modes haven't changed
     const now = Date.now();
-    if (cachedCollections.length > 0 && now - cacheTimestamp < CACHE_TTL) {
+    const modesStringified = JSON.stringify(settings.collectionModes || {});
+    const cachedModesStr = JSON.stringify(cachedModes);
+
+    if (cachedCollections.length > 0 && now - cacheTimestamp < CACHE_TTL && modesStringified === cachedModesStr) {
         return {
             collections: cachedCollections,
             variables: cachedVariables,
@@ -52,11 +56,18 @@ export async function loadVariables(): Promise<{
             const variable = await figma.variables.getVariableByIdAsync(varId);
             if (!variable) continue;
 
-            // Get the resolved value for the default mode
-            const defaultModeId = collection.modes[0]?.modeId;
-            if (!defaultModeId) continue;
+            // Get the resolved value for the user-selected mode (or default mode)
+            const availableModes = collection.modes;
+            let selectedModeId = settings.collectionModes?.[collection.id];
 
-            let rawValue = variable.valuesByMode[defaultModeId];
+            // If user selected mode isn't found, fallback to the first available modes
+            if (!availableModes.find(m => m.modeId === selectedModeId)) {
+                selectedModeId = availableModes[0]?.modeId;
+            }
+
+            if (!selectedModeId) continue;
+
+            let rawValue = variable.valuesByMode[selectedModeId];
             if (rawValue === undefined) continue;
 
             // Resolve alias variables to their actual values
@@ -70,14 +81,16 @@ export async function loadVariables(): Promise<{
                 const modeKeys = Object.keys(aliasVar.valuesByMode);
                 if (modeKeys.length === 0) break;
 
-                rawValue = aliasVar.valuesByMode[defaultModeId] ?? aliasVar.valuesByMode[modeKeys[0]];
+                rawValue = aliasVar.valuesByMode[selectedModeId] ?? aliasVar.valuesByMode[modeKeys[0]];
                 safeGuard++;
             }
 
             if (isVariableAlias(rawValue) || rawValue === undefined) continue;
 
             const resolvedType = variable.resolvedType;
-            const varInfo = createVariableInfo(variable, collection, rawValue, resolvedType);
+            const scopes = variable.scopes || [];
+
+            const varInfo = createVariableInfo(variable, collection, rawValue, resolvedType, scopes);
             if (varInfo) {
                 collectionVars.push(varInfo);
                 allVariables.push(varInfo);
@@ -98,6 +111,7 @@ export async function loadVariables(): Promise<{
             name: collection.name,
             groups: rootGroups,
             variableCount: collectionVars.length,
+            modes: collection.modes.map(m => ({ id: m.modeId, name: m.name })),
         });
     }
 
@@ -105,6 +119,7 @@ export async function loadVariables(): Promise<{
     cachedCollections = collections;
     cachedVariables = allVariables;
     cacheTimestamp = now;
+    cachedModes = settings.collectionModes || {};
 
     return {
         collections,
@@ -208,7 +223,8 @@ function createVariableInfo(
     variable: Variable,
     collection: VariableCollection,
     rawValue: any,
-    resolvedType: VariableResolvedDataType
+    resolvedType: VariableResolvedDataType,
+    scopes: string[]
 ): VariableInfo | null {
     const groupPath = getGroupPath(variable.name);
     const baseInfo = {
@@ -217,6 +233,7 @@ function createVariableInfo(
         collectionId: collection.id,
         collectionName: collection.name,
         groupPath,
+        scopes,
     };
 
     switch (resolvedType) {

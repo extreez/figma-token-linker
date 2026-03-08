@@ -1,5 +1,5 @@
 // ============================================================
-// Token Linker v4.0 — Main Plugin Code (Sandbox)
+// Token Linker v6.9 — Main Plugin Code (Sandbox)
 // ============================================================
 
 import {
@@ -32,6 +32,11 @@ figma.showUI(__html__, {
     themeColors: true,
     title: 'Token Linker',
 });
+
+// ---- Storage keys ----
+var STORAGE_SETTINGS = 'TOKEN_LINKER_SETTINGS';
+var STORAGE_PROFILES = 'TOKEN_LINKER_PROFILES';
+var STORAGE_APPROVED = 'TOKEN_LINKER_APPROVED';
 
 // ---- State ----
 var currentSettings: PluginSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -72,6 +77,9 @@ async function handleMessage(msg: UIToPluginMessage): Promise<void> {
             case 'export-profiles': await handleExportProfiles(); break;
             case 'clear-settings': await handleClearSettings(); break;
             case 'clear-profiles': await handleDeleteAllProfiles(); break;
+            case 'focus-node': await handleFocusNode(msg.payload.nodeId); break;
+            case 'save-approved': await handleSaveApproved(msg.payload.approved); break;
+            case 'load-approved': await handleLoadApproved(); break;
             default:
                 console.warn('[Token Linker] Unknown:', (msg as any).type);
         }
@@ -90,6 +98,7 @@ async function handleUIReady(): Promise<void> {
     sendToUI({ type: 'selection-changed', payload: { count: sel.length, hasSelection: sel.length > 0 } });
     await handleLoadSettings();
     await handleGetProfiles();
+    await handleLoadApproved();
 }
 
 async function handleLoadSettings(): Promise<void> {
@@ -111,6 +120,16 @@ async function handleClearSettings(): Promise<void> {
     await figma.clientStorage.setAsync(STORAGE_SETTINGS, currentSettings);
     sendToUI({ type: 'settings-loaded', payload: { settings: currentSettings } });
     sendToUI({ type: 'info', payload: { message: 'Settings reset to defaults' } });
+}
+
+async function handleLoadApproved(): Promise<void> {
+    var stored = await figma.clientStorage.getAsync(STORAGE_APPROVED);
+    var target = stored || {};
+    sendToUI({ type: 'approved-loaded', payload: { approved: target } });
+}
+
+async function handleSaveApproved(approved: Record<string, string[]>): Promise<void> {
+    await figma.clientStorage.setAsync(STORAGE_APPROVED, approved);
 }
 
 // ============================================================
@@ -135,7 +154,7 @@ async function handleScanSelection(): Promise<void> {
         payload: { properties: scannedData, totalNodes: scannedData.length, totalProperties: totalProperties },
     });
 
-    var result = await loadVariables();
+    var result = await loadVariables(currentSettings);
     var filteredVars = getFilteredVariables(result.variables, currentSettings);
 
     if (filteredVars.length === 0) {
@@ -149,8 +168,24 @@ async function handleScanSelection(): Promise<void> {
 
 async function handleLoadVariables(): Promise<void> {
     invalidateCache();
-    var result = await loadVariables();
+    var result = await loadVariables(currentSettings);
     sendToUI({ type: 'variables-loaded', payload: { collections: result.collections, totalVariables: result.totalVariables } });
+}
+
+// ============================================================
+// Focus Node (v6.0)
+// ============================================================
+
+async function handleFocusNode(nodeId: string): Promise<void> {
+    var node = await figma.getNodeByIdAsync(nodeId) as SceneNode | null;
+    if (!node) {
+        sendToUI({ type: 'error', payload: { message: 'Node not found on canvas' } });
+        return;
+    }
+    figma.currentPage.selection = [node];
+    if (currentSettings.zoomToNode) {
+        figma.viewport.scrollAndZoomIntoView([node]);
+    }
 }
 
 // ============================================================
@@ -261,7 +296,7 @@ async function handleDeleteAllProfiles(): Promise<void> {
 async function handleExportSettings(): Promise<void> {
     var profiles = await getProfiles();
     var data: ExportData = {
-        version: '4.0',
+        version: '6.0',
         exportedAt: Date.now(),
         settings: JSON.parse(JSON.stringify(currentSettings)),
         profiles: profiles,

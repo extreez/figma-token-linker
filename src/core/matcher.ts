@@ -36,8 +36,8 @@ export function matchAll(
         const matches: PropertyMatch[] = [];
 
         for (const prop of nodeData.properties) {
-            // Skip already-bound properties if configured to
-            if (settings.onlyUnbound && prop.isBound && !settings.overwriteBindings) {
+            // Skip already-bound properties — onlyUnbound always takes priority
+            if (settings.onlyUnbound && prop.isBound) {
                 continue;
             }
 
@@ -83,18 +83,32 @@ function matchProperty(
     floatVars: VariableInfo[],
     settings: PluginSettings
 ): MatchCandidate[] {
+    let cv = colorVars;
+    let fv = floatVars;
+
+    if (settings.useScopes && prop.expectedScopes) {
+        // Empty scopes array means the variable is explicitly restricted from being used anywhere.
+        const isAllowed = (v: VariableInfo) => {
+            if (!v.scopes || v.scopes.length === 0) return false;
+            if (v.scopes.includes('ALL_SCOPES')) return true;
+            return prop.expectedScopes!.some(s => v.scopes.includes(s));
+        };
+        cv = cv.filter(isAllowed);
+        fv = fv.filter(isAllowed);
+    }
+
     switch (prop.category) {
         case 'color':
             return matchColor(
                 prop.value as ColorValue,
-                colorVars,
+                cv,
                 settings,
                 settings.maxColorDeltaE,
                 settings.topCandidates
             );
 
         case 'opacity':
-            return matchOpacity(prop.value as number, floatVars, settings);
+            return matchOpacity(prop.value as number, fv, settings);
 
         case 'spacing':
         case 'size':
@@ -104,7 +118,7 @@ function matchProperty(
         case 'typography':
             return matchNumber(
                 prop.value as number,
-                floatVars,
+                fv,
                 prop.category,
                 settings.maxNumberDiffPercent,
                 settings.topCandidates

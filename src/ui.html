@@ -29,7 +29,7 @@
           </svg>
         </a>
         <button class="lang-toggle" id="btn-lang" title="Toggle language">EN</button>
-        <span class="header__badge">v4.0</span>
+        <span class="header__badge">v7.0</span>
       </div>
     </header>
 
@@ -65,14 +65,26 @@
       <div class="tab-panel tab-panel--active" id="panel-preview">
         <!-- Preview filter bar -->
         <div class="preview-filter hidden" id="preview-filter">
-          <label class="preview-filter__toggle">
-            <input type="checkbox" id="filter-hide-exact">
-            <span data-i18n="filter.hide_exact">Hide exact matches</span>
-          </label>
-          <div class="preview-filter__threshold">
-            <span data-i18n="filter.hide_above">Hide above</span>
-            <input type="number" class="input-mini" id="filter-hide-above" value="100" min="0" max="100" step="5">
-            <span>%</span>
+          <div style="display: flex; gap: var(--space-sm); align-items: center;">
+            <div style="position: relative; display: flex; align-items: center;">
+              <button class="btn btn--secondary btn--sm" id="btn-category-filter">
+                <span data-i18n="filter.categories_btn">Properties</span> ▾
+              </button>
+              <div id="category-dropdown" class="category-dropdown hidden"></div>
+            </div>
+            <div style="position: relative; display: flex; align-items: center;">
+              <button class="btn btn--secondary btn--sm" id="btn-header-elements">
+                <span data-i18n="header.review_mode">Review mode</span> ▾
+              </button>
+              <div id="header-elements-dropdown" class="category-dropdown hidden"></div>
+            </div>
+          </div>
+          <div style="display: flex; gap: var(--space-sm); align-items: center;">
+            <div class="preview-filter__threshold">
+              <span data-i18n="filter.hide_above">Hide above</span>
+              <input type="number" class="input-mini" id="filter-hide-above" value="100" min="0" max="100" step="5">
+              <span>%</span>
+            </div>
           </div>
         </div>
 
@@ -87,7 +99,12 @@
 
         <!-- Match results -->
         <div id="preview-results" class="hidden">
-          <div class="match-summary" id="match-count">0/0 selected</div>
+          <div
+            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-sm);">
+            <div class="match-summary" id="match-count" style="margin-bottom: 0;">0/0 selected</div>
+            <button class="btn btn--ghost btn--sm" id="btn-collapse-matches" data-i18n="preview.collapse_all">Collapse
+              all</button>
+          </div>
           <div id="match-list"></div>
         </div>
       </div>
@@ -106,6 +123,10 @@
           <button class="toolbar-btn" id="btn-clear-settings" title="Clear settings">🗑️</button>
           <button class="toolbar-btn" id="btn-clear-profiles" title="Clear profiles">🧹</button>
         </div>
+        <div style="display: flex; justify-content: flex-end; padding: 0 16px 8px 16px;">
+          <button class="section-reset-btn" id="btn-collapse-settings" data-i18n="settings.collapse_all"
+            style="margin:0;">Collapse all</button>
+        </div>
 
         <!-- Categories -->
         <details class="settings-section" open>
@@ -113,7 +134,16 @@
             <span data-i18n="settings.categories">Property categories</span>
             <button class="section-reset-btn" data-reset="categories" data-i18n="section.reset">Reset</button>
           </summary>
-          <div class="settings-section__body" id="categories-list"></div>
+          <div class="settings-section__body">
+            <div class="setting-row"
+              style="padding-bottom:6px; border-bottom:1px solid var(--color-border); margin-bottom:6px;">
+              <label class="preview-filter__toggle" style="gap:6px;">
+                <input type="checkbox" id="categories-select-all" checked>
+                <span class="setting-label" data-i18n="settings.collections.select_all">Select all</span>
+              </label>
+            </div>
+            <div id="categories-list"></div>
+          </div>
         </details>
 
         <!-- Thresholds (includes opacity toggle) -->
@@ -182,6 +212,11 @@
             <div class="setting-row">
               <span class="setting-label" data-i18n="settings.only_unbound">Only unbound properties</span>
               <label class="toggle"><input type="checkbox" id="setting-only-unbound" checked><span
+                  class="toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.use_scopes">Respect token scopes</span>
+              <label class="toggle"><input type="checkbox" id="setting-use-scopes" checked><span
                   class="toggle__slider"></span></label>
             </div>
             <div class="setting-row">
@@ -277,7 +312,56 @@
             <span data-i18n="settings.collections">Collections & groups</span>
             <button class="btn btn--ghost btn--sm" id="btn-reload-vars" data-i18n="btn.reload">Reload</button>
           </summary>
-          <div class="settings-section__body" id="collections-tree"></div>
+          <div class="settings-section__body">
+            <div class="setting-row"
+              style="padding-bottom:6px; border-bottom:1px solid var(--color-border); margin-bottom:6px; justify-content: space-between;">
+              <label class="preview-filter__toggle" style="gap:6px;">
+                <input type="checkbox" id="collections-select-all" checked>
+                <span class="setting-label" data-i18n="settings.collections.select_all">Select all</span>
+              </label>
+              <button class="section-reset-btn" id="btn-collapse-collections" data-i18n="tree.collapse_all"
+                style="margin:0;">Collapse all</button>
+            </div>
+            <div id="collections-tree"></div>
+          </div>
+        </details>
+
+        <!-- Preferences (v6.0) -->
+        <details class="settings-section">
+          <summary class="settings-section__title">
+            <span data-i18n="settings.preferences">Preferences</span>
+            <button class="section-reset-btn" data-reset="preferences" data-i18n="section.reset">Reset</button>
+          </summary>
+          <div class="settings-section__body">
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.zoom_to_node">Zoom to node on focus</span>
+              <label class="toggle"><input type="checkbox" id="setting-zoom-to-node" checked><span
+                  class="toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.persist_approved">Remember approved state</span>
+              <label class="toggle"><input type="checkbox" id="setting-persist-approved"><span
+                  class="toggle__slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.color_format">Color format display</span>
+              <select id="setting-color-format" class="filter-input" style="width: 80px; height: 28px; padding: 0 6px;">
+                <option value="hex">HEX</option>
+                <option value="rgb">RGB</option>
+                <option value="hsl">HSL</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label" data-i18n="settings.apply_btn_style">Apply button style</span>
+              <select id="setting-apply-btn-style" class="filter-input"
+                style="width: 100px; height: 28px; padding: 0 6px;">
+                <option value="full" data-i18n="settings.apply_btn_style.full">Full text</option>
+                <option value="short" data-i18n="settings.apply_btn_style.short">Short text</option>
+                <option value="icons" data-i18n="settings.apply_btn_style.icons">Icons</option>
+                <option value="dropdown" data-i18n="settings.apply_btn_style.dropdown">Dropdown</option>
+              </select>
+            </div>
+          </div>
         </details>
 
         <!-- Profiles -->
@@ -307,8 +391,14 @@
 
     <!-- Sticky Footer -->
     <div class="sticky-footer" id="sticky-footer">
-      <button class="btn btn--primary btn--full" id="btn-apply-all" disabled data-i18n="btn.apply">✅ Apply
-        selected</button>
+      <div style="display: flex; gap: var(--space-sm); width: 100%; position: relative;">
+        <button class="btn btn--primary btn--full" id="btn-apply-all" disabled data-i18n="btn.apply">Apply
+          selected</button>
+        <button class="btn btn--secondary" id="btn-apply-settings" title="Apply settings"
+          style="padding: 0 12px; font-size: 16px; align-self: stretch;">⚙</button>
+        <div id="apply-settings-dropdown" class="category-dropdown hidden"
+          style="bottom: 100%; right: 0; top: auto; margin-bottom: 4px;"></div>
+      </div>
     </div>
 
     <!-- Modal Overlay -->

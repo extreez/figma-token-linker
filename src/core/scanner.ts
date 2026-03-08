@@ -163,7 +163,8 @@ async function extractNodeProperties(
     // --- Colors: Fills ---
     if (cats.includes('color') && 'fills' in node && Array.isArray(node.fills)) {
         const fills = node.fills as readonly Paint[];
-        fills.forEach((fill, index) => {
+        for (let fi = 0; fi < fills.length; fi++) {
+            const fill = fills[fi];
             if (fill.type === 'SOLID') {
                 const color: ColorValue = {
                     r: fill.color.r,
@@ -171,28 +172,30 @@ async function extractNodeProperties(
                     b: fill.color.b,
                     a: fill.opacity != null ? fill.opacity : 1,
                 };
-                const isBound = hasBoundVariable(boundVars, 'fills', index);
-                const boundInfo = getBoundVariableInfo(boundVars, 'fills', index);
+                const isBound = hasBoundVariable(boundVars, 'fills', fi);
+                const boundInfo = await getBoundVariableInfo(boundVars, 'fills', fi);
 
                 properties.push({
                     id: generatePropertyId(),
-                    field: `fills[${index}]`,
+                    field: `fills[${fi}]`,
                     category: 'color',
-                    label: fills.length > 1 ? `Fill ${index + 1}` : 'Fill',
+                    label: fills.length > 1 ? `Fill ${fi + 1}` : 'Fill',
                     value: color,
                     displayValue: rgbToHex(color),
                     isBound,
                     boundVariableId: boundInfo ? boundInfo.id : undefined,
                     boundVariableName: boundInfo ? boundInfo.name : undefined,
+                    expectedScopes: node.type === 'TEXT' ? ['TEXT_FILL', 'ALL_FILLS'] : ['SHAPE_FILL', 'FRAME_FILL', 'ALL_FILLS'],
                 });
             }
-        });
+        }
     }
 
     // --- Colors: Strokes ---
     if (cats.includes('color') && 'strokes' in node && Array.isArray(node.strokes)) {
         const strokes = node.strokes as readonly Paint[];
-        strokes.forEach((stroke, index) => {
+        for (let si = 0; si < strokes.length; si++) {
+            const stroke = strokes[si];
             if (stroke.type === 'SOLID') {
                 const color: ColorValue = {
                     r: stroke.color.r,
@@ -200,22 +203,23 @@ async function extractNodeProperties(
                     b: stroke.color.b,
                     a: stroke.opacity != null ? stroke.opacity : 1,
                 };
-                const isBound = hasBoundVariable(boundVars, 'strokes', index);
-                const boundInfo = getBoundVariableInfo(boundVars, 'strokes', index);
+                const isBound = hasBoundVariable(boundVars, 'strokes', si);
+                const boundInfo = await getBoundVariableInfo(boundVars, 'strokes', si);
 
                 properties.push({
                     id: generatePropertyId(),
-                    field: `strokes[${index}]`,
+                    field: `strokes[${si}]`,
                     category: 'color',
-                    label: strokes.length > 1 ? `Stroke ${index + 1}` : 'Stroke',
+                    label: strokes.length > 1 ? `Stroke ${si + 1}` : 'Stroke',
                     value: color,
                     displayValue: rgbToHex(color),
                     isBound,
                     boundVariableId: boundInfo ? boundInfo.id : undefined,
                     boundVariableName: boundInfo ? boundInfo.name : undefined,
+                    expectedScopes: ['STROKE_COLOR', 'ALL_SCOPES'],
                 });
             }
-        });
+        }
     }
 
     // --- Corner Radius ---
@@ -223,7 +227,7 @@ async function extractNodeProperties(
         const n = node as any;
         if (typeof n.cornerRadius === 'number' && n.cornerRadius !== figma.mixed) {
             const isBound = hasBoundVariable(boundVars, 'topLeftRadius');
-            const boundInfo = getBoundVariableInfo(boundVars, 'topLeftRadius');
+            const boundInfo = await getBoundVariableInfo(boundVars, 'topLeftRadius');
             properties.push({
                 id: generatePropertyId(),
                 field: 'cornerRadius',
@@ -234,6 +238,7 @@ async function extractNodeProperties(
                 isBound,
                 boundVariableId: boundInfo ? boundInfo.id : undefined,
                 boundVariableName: boundInfo ? boundInfo.name : undefined,
+                expectedScopes: ['CORNER_RADIUS', 'ALL_SCOPES'],
             });
         } else if (n.cornerRadius === figma.mixed) {
             const corners = [
@@ -245,7 +250,7 @@ async function extractNodeProperties(
             for (const corner of corners) {
                 if (typeof corner.value === 'number' && corner.value > 0) {
                     const isBound = hasBoundVariable(boundVars, corner.field);
-                    const boundInfo = getBoundVariableInfo(boundVars, corner.field);
+                    const boundInfo = await getBoundVariableInfo(boundVars, corner.field);
                     properties.push({
                         id: generatePropertyId(),
                         field: corner.field,
@@ -256,6 +261,7 @@ async function extractNodeProperties(
                         isBound,
                         boundVariableId: boundInfo ? boundInfo.id : undefined,
                         boundVariableName: boundInfo ? boundInfo.name : undefined,
+                        expectedScopes: ['CORNER_RADIUS', 'ALL_SCOPES'],
                     });
                 }
             }
@@ -265,7 +271,7 @@ async function extractNodeProperties(
     // --- Opacity ---
     if (cats.includes('opacity') && 'opacity' in node && typeof node.opacity === 'number' && node.opacity < 1) {
         const isBound = hasBoundVariable(boundVars, 'opacity');
-        const boundInfo = getBoundVariableInfo(boundVars, 'opacity');
+        const boundInfo = await getBoundVariableInfo(boundVars, 'opacity');
         properties.push({
             id: generatePropertyId(),
             field: 'opacity',
@@ -276,13 +282,14 @@ async function extractNodeProperties(
             isBound,
             boundVariableId: boundInfo ? boundInfo.id : undefined,
             boundVariableName: boundInfo ? boundInfo.name : undefined,
+            expectedScopes: ['OPACITY', 'ALL_SCOPES'],
         });
     }
 
     // --- Stroke Weight ---
     if (cats.includes('stroke') && 'strokeWeight' in node && typeof node.strokeWeight === 'number' && node.strokeWeight > 0) {
         const isBound = hasBoundVariable(boundVars, 'strokeWeight');
-        const boundInfo = getBoundVariableInfo(boundVars, 'strokeWeight');
+        const boundInfo = await getBoundVariableInfo(boundVars, 'strokeWeight');
         properties.push({
             id: generatePropertyId(),
             field: 'strokeWeight',
@@ -293,6 +300,7 @@ async function extractNodeProperties(
             isBound,
             boundVariableId: boundInfo ? boundInfo.id : undefined,
             boundVariableName: boundInfo ? boundInfo.name : undefined,
+            expectedScopes: ['STROKE_FLOAT', 'ALL_SCOPES'],
         });
     }
 
@@ -308,7 +316,7 @@ async function extractNodeProperties(
         for (const sp of spacingProps) {
             if (typeof sp.value === 'number' && sp.value > 0) {
                 const isBound = hasBoundVariable(boundVars, sp.field);
-                const boundInfo = getBoundVariableInfo(boundVars, sp.field);
+                const boundInfo = await getBoundVariableInfo(boundVars, sp.field);
                 properties.push({
                     id: generatePropertyId(),
                     field: sp.field,
@@ -319,13 +327,14 @@ async function extractNodeProperties(
                     isBound,
                     boundVariableId: boundInfo ? boundInfo.id : undefined,
                     boundVariableName: boundInfo ? boundInfo.name : undefined,
+                    expectedScopes: ['GAP', 'ALL_SCOPES'], // Actually GAP is for itemSpacing. Spacing padding goes elsewhere, but padding scopes are not strictly standardized in Figma as 'PADDING' or we might just use 'ALL_SCOPES'. Actually Figma's API use GAP for auto layout padding. Let's use ['GAP', 'ALL_SCOPES']
                 });
             }
         }
 
         if ('itemSpacing' in frame && typeof frame.itemSpacing === 'number' && frame.itemSpacing > 0) {
             const isBound = hasBoundVariable(boundVars, 'itemSpacing');
-            const boundInfo = getBoundVariableInfo(boundVars, 'itemSpacing');
+            const boundInfo = await getBoundVariableInfo(boundVars, 'itemSpacing');
             properties.push({
                 id: generatePropertyId(),
                 field: 'itemSpacing',
@@ -336,12 +345,13 @@ async function extractNodeProperties(
                 isBound,
                 boundVariableId: boundInfo ? boundInfo.id : undefined,
                 boundVariableName: boundInfo ? boundInfo.name : undefined,
+                expectedScopes: ['GAP', 'ALL_SCOPES'],
             });
         }
 
         if ('counterAxisSpacing' in frame && typeof frame.counterAxisSpacing === 'number' && frame.counterAxisSpacing > 0) {
             const isBound = hasBoundVariable(boundVars, 'counterAxisSpacing');
-            const boundInfo = getBoundVariableInfo(boundVars, 'counterAxisSpacing');
+            const boundInfo = await getBoundVariableInfo(boundVars, 'counterAxisSpacing');
             properties.push({
                 id: generatePropertyId(),
                 field: 'counterAxisSpacing',
@@ -352,6 +362,7 @@ async function extractNodeProperties(
                 isBound,
                 boundVariableId: boundInfo ? boundInfo.id : undefined,
                 boundVariableName: boundInfo ? boundInfo.name : undefined,
+                expectedScopes: ['GAP', 'ALL_SCOPES'],
             });
         }
     }
@@ -372,7 +383,7 @@ async function extractNodeProperties(
         for (const sp of sizeProps) {
             if (sp.value > 0) {
                 const isBound = hasBoundVariable(boundVars, sp.field);
-                const boundInfo = getBoundVariableInfo(boundVars, sp.field);
+                const boundInfo = await getBoundVariableInfo(boundVars, sp.field);
                 properties.push({
                     id: generatePropertyId(),
                     field: sp.field,
@@ -383,6 +394,7 @@ async function extractNodeProperties(
                     isBound,
                     boundVariableId: boundInfo ? boundInfo.id : undefined,
                     boundVariableName: boundInfo ? boundInfo.name : undefined,
+                    expectedScopes: ['WIDTH', 'HEIGHT', 'ALL_SCOPES'], // We use both since we map both sizes
                 });
             }
         }
@@ -394,7 +406,7 @@ async function extractNodeProperties(
 
         if (typeof textNode.fontSize === 'number') {
             const isBound = hasBoundVariable(boundVars, 'fontSize');
-            const boundInfo = getBoundVariableInfo(boundVars, 'fontSize');
+            const boundInfo = await getBoundVariableInfo(boundVars, 'fontSize');
             properties.push({
                 id: generatePropertyId(),
                 field: 'fontSize',
@@ -405,6 +417,7 @@ async function extractNodeProperties(
                 isBound,
                 boundVariableId: boundInfo ? boundInfo.id : undefined,
                 boundVariableName: boundInfo ? boundInfo.name : undefined,
+                expectedScopes: ['FONT_SIZE', 'ALL_SCOPES'],
             });
         }
 
@@ -412,7 +425,7 @@ async function extractNodeProperties(
             const lh = textNode.lineHeight as any;
             if (lh.unit === 'PIXELS' || lh.unit === 'PERCENT') {
                 const isBound = hasBoundVariable(boundVars, 'lineHeight');
-                const boundInfo = getBoundVariableInfo(boundVars, 'lineHeight');
+                const boundInfo = await getBoundVariableInfo(boundVars, 'lineHeight');
                 properties.push({
                     id: generatePropertyId(),
                     field: 'lineHeight',
@@ -423,6 +436,7 @@ async function extractNodeProperties(
                     isBound,
                     boundVariableId: boundInfo ? boundInfo.id : undefined,
                     boundVariableName: boundInfo ? boundInfo.name : undefined,
+                    expectedScopes: ['LINE_HEIGHT', 'ALL_SCOPES'],
                 });
             }
         }
@@ -431,7 +445,7 @@ async function extractNodeProperties(
             const ls = textNode.letterSpacing as any;
             if (ls.unit === 'PIXELS' && ls.value !== 0) {
                 const isBound = hasBoundVariable(boundVars, 'letterSpacing');
-                const boundInfo = getBoundVariableInfo(boundVars, 'letterSpacing');
+                const boundInfo = await getBoundVariableInfo(boundVars, 'letterSpacing');
                 properties.push({
                     id: generatePropertyId(),
                     field: 'letterSpacing',
@@ -442,13 +456,14 @@ async function extractNodeProperties(
                     isBound,
                     boundVariableId: boundInfo ? boundInfo.id : undefined,
                     boundVariableName: boundInfo ? boundInfo.name : undefined,
+                    expectedScopes: ['LETTER_SPACING', 'ALL_SCOPES'],
                 });
             }
         }
 
         if (typeof textNode.paragraphSpacing === 'number' && textNode.paragraphSpacing > 0) {
             const isBound = hasBoundVariable(boundVars, 'paragraphSpacing');
-            const boundInfo = getBoundVariableInfo(boundVars, 'paragraphSpacing');
+            const boundInfo = await getBoundVariableInfo(boundVars, 'paragraphSpacing');
             properties.push({
                 id: generatePropertyId(),
                 field: 'paragraphSpacing',
@@ -459,6 +474,7 @@ async function extractNodeProperties(
                 isBound,
                 boundVariableId: boundInfo ? boundInfo.id : undefined,
                 boundVariableName: boundInfo ? boundInfo.name : undefined,
+                expectedScopes: ['PARAGRAPH_SPACING', 'ALL_SCOPES'],
             });
         }
     }
@@ -478,6 +494,7 @@ async function extractNodeProperties(
                         value: { r: shadow.color.r, g: shadow.color.g, b: shadow.color.b, a: shadow.color.a },
                         displayValue: rgbToHex({ r: shadow.color.r, g: shadow.color.g, b: shadow.color.b, a: shadow.color.a }),
                         isBound: false,
+                        expectedScopes: ['EFFECT_COLOR', 'ALL_SCOPES'],
                     });
                 }
                 if (shadow.radius > 0) {
@@ -489,6 +506,7 @@ async function extractNodeProperties(
                         value: shadow.radius,
                         displayValue: `${shadow.radius}px`,
                         isBound: false,
+                        expectedScopes: ['EFFECT_FLOAT', 'ALL_SCOPES'],
                     });
                 }
                 if (shadow.spread && shadow.spread !== 0) {
@@ -500,6 +518,7 @@ async function extractNodeProperties(
                         value: shadow.spread,
                         displayValue: `${shadow.spread}px`,
                         isBound: false,
+                        expectedScopes: ['EFFECT_FLOAT', 'ALL_SCOPES'],
                     });
                 }
             }
@@ -513,6 +532,7 @@ async function extractNodeProperties(
                     value: blur.radius,
                     displayValue: `${blur.radius}px`,
                     isBound: false,
+                    expectedScopes: ['EFFECT_FLOAT', 'ALL_SCOPES'],
                 });
             }
         });
@@ -533,26 +553,30 @@ async function extractNodeProperties(
 
 function hasBoundVariable(boundVars: any, field: string, _index?: number): boolean {
     if (!boundVars) return false;
-    if (field.includes('[')) {
-        const base = field.split('[')[0];
-        if (boundVars[base] && Array.isArray(boundVars[base])) {
-            const entry = boundVars[base][_index != null ? _index : 0];
-            return !!(entry && entry.color);
+    if (_index != null) {
+        if (boundVars[field] && Array.isArray(boundVars[field])) {
+            const entry = boundVars[field][_index];
+            if (!entry) return false;
+            // Handle both structures: {color: VariableAlias} or VariableAlias directly
+            if (entry.color && entry.color.id) return true;
+            if (entry.id) return true;
+            return false;
         }
         return false;
     }
     return !!boundVars[field];
 }
 
-function getBoundVariableInfo(boundVars: any, field: string, _index?: number): { id: string; name: string } | undefined {
+async function getBoundVariableInfo(boundVars: any, field: string, _index?: number): Promise<{ id: string; name: string } | undefined> {
     if (!boundVars) return undefined;
     var alias: any;
 
-    if (field.includes('[')) {
-        const base = field.split('[')[0];
-        if (boundVars[base] && Array.isArray(boundVars[base])) {
-            const entry = boundVars[base][_index != null ? _index : 0];
-            alias = entry ? entry.color : undefined;
+    if (_index != null) {
+        if (boundVars[field] && Array.isArray(boundVars[field])) {
+            const entry = boundVars[field][_index];
+            if (!entry) return undefined;
+            // Handle both structures: {color: VariableAlias} or VariableAlias directly
+            alias = (entry.color && entry.color.id) ? entry.color : entry;
         }
     } else {
         alias = boundVars[field];
@@ -561,7 +585,7 @@ function getBoundVariableInfo(boundVars: any, field: string, _index?: number): {
     if (!alias || !alias.id) return undefined;
 
     try {
-        const variable = figma.variables.getVariableById(alias.id);
+        const variable = await figma.variables.getVariableByIdAsync(alias.id);
         if (variable) {
             return { id: variable.id, name: variable.name };
         }

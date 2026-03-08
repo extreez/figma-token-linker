@@ -36,6 +36,7 @@ export interface ExtractedProperty {
     isBound: boolean;
     boundVariableId?: string;
     boundVariableName?: string;
+    expectedScopes?: string[]; // scopes required for this property (e.g. TEXT_FILL, CORNER_RADIUS)
 }
 
 // ---------- Extracted Node Data ----------
@@ -55,6 +56,7 @@ export interface VariableInfo {
     collectionName: string;
     groupPath: string;
     resolvedType: 'COLOR' | 'FLOAT' | 'STRING';
+    scopes: string[]; // VariableScope[]
     value: ColorValue | number;
     displayValue: string;
 }
@@ -112,6 +114,7 @@ export interface CollectionInfo {
     name: string;
     groups: GroupInfo[];
     variableCount: number;
+    modes: { id: string; name: string }[];
 }
 
 export interface GroupInfo {
@@ -168,6 +171,27 @@ export interface PluginSettings {
     // Preview filter
     hideExactMatches: boolean;
     hideAboveConfidence: number;
+
+    // Advanced 
+    useScopes: boolean;
+    collectionModes: Record<string, string>;
+
+    // Preferences (v6.0)
+    zoomToNode: boolean;
+    persistApproved: boolean;
+    colorFormat: 'hex' | 'rgb' | 'hsl';
+
+    // Review mode (v7.0)
+    applyButtonStyle: 'full' | 'short' | 'icons' | 'dropdown';
+    headerElements: {
+        progressBar: boolean;
+        approveBtn: boolean;
+        applyAllBtn: boolean;
+        applySelectedBtn: boolean;
+        counter: boolean;
+    };
+    reviewMode: boolean;
+    applyMode: 'selected' | 'approved';
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -193,6 +217,21 @@ export const DEFAULT_SETTINGS: PluginSettings = {
     varExcludeFilter: '',
     hideExactMatches: false,
     hideAboveConfidence: 100,
+    useScopes: true,
+    collectionModes: {},
+    zoomToNode: true,
+    persistApproved: false,
+    colorFormat: 'hex',
+    applyButtonStyle: 'full',
+    headerElements: {
+        progressBar: false,
+        approveBtn: false,
+        applyAllBtn: false,
+        applySelectedBtn: false,
+        counter: true,
+    },
+    reviewMode: false,
+    applyMode: 'selected',
 };
 
 // ---------- Messages: UI → Plugin ----------
@@ -216,7 +255,10 @@ export type UIToPluginMessage =
     | { type: 'import-profiles'; payload: { profiles: SettingsProfile[] } }
     | { type: 'export-profiles' }
     | { type: 'clear-settings' }
-    | { type: 'clear-profiles' };
+    | { type: 'clear-profiles' }
+    | { type: 'focus-node'; payload: { nodeId: string } }
+    | { type: 'save-approved'; payload: { approved: Record<string, string[]> } }
+    | { type: 'load-approved' };
 
 // ---------- Messages: Plugin → UI ----------
 export type PluginToUIMessage =
@@ -231,7 +273,8 @@ export type PluginToUIMessage =
     | { type: 'export-data'; payload: { data: ExportData; filename: string } }
     | { type: 'export-profiles-data'; payload: { profiles: SettingsProfile[]; filename: string } }
     | { type: 'error'; payload: { message: string; details?: string } }
-    | { type: 'info'; payload: { message: string } };
+    | { type: 'info'; payload: { message: string } }
+    | { type: 'approved-loaded'; payload: { approved: Record<string, string[]> } };
 
 export interface SelectionChangedMessage {
     type: 'selection-changed';
